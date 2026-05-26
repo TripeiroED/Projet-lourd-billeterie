@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
     <classpathentry kind="src" path="src"/>
+    <classpathentry kind="src" path="test"/>
     <classpathentry kind="lib" path="lib/mysql-connector-j-9.5.0.jar"/>
     <classpathentry kind="lib" path="lib/sqlite-jdbc-3.51.0.0.jar"/>
     <classpathentry kind="lib" path="lib/core-3.5.3.jar"/>
     <classpathentry kind="lib" path="lib/javase-3.5.3.jar"/>
+    <classpathentry kind="lib" path="lib/test/junit-jupiter-api_5.14.3.jar"/>
+    <classpathentry kind="lib" path="lib/test/junit-jupiter-engine_5.14.3.jar"/>
+    <classpathentry kind="lib" path="lib/test/junit-platform-commons_1.14.3.jar"/>
+    <classpathentry kind="lib" path="lib/test/junit-platform-engine_1.14.3.jar"/>
+    <classpathentry kind="lib" path="lib/test/junit-platform-launcher_1.14.3.jar"/>
+    <classpathentry kind="lib" path="lib/test/org.apiguardian.api_1.1.2.jar"/>
+    <classpathentry kind="lib" path="lib/test/org.opentest4j_1.3.0.jar"/>
     <classpathentry kind="lib" path="C:/javafx/lib/javafx.base.jar"/>
     <classpathentry kind="lib" path="C:/javafx/lib/javafx.controls.jar"/>
     <classpathentry kind="lib" path="C:/javafx/lib/javafx.fxml.jar"/>

@@ -4,7 +4,8 @@
         "C:/javafx/lib/*.jar"
     ],
     "java.project.sourcePaths": [
-        "projet/src"
+        "projet/src",
+        "projet/test"
     ],
     "java.project.outputPath": "projet/bin",
     "java.configuration.updateBuildConfiguration": "automatic",
