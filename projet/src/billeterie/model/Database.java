@@ -7,7 +7,7 @@ import java.sql.SQLException;
 public class Database {
     // Exemple d'URL de connexion MySQL :
     // "jdbc:mysql://hostname:port/databaseName"
-    private static final String URL = "jdbc:mysql://localhost:3306/billeterie_db";
+    private static final String URL = "jdbc:mysql://localhost:3306/billeterie_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
     private static final String USER = "root";
     private static final String PASSWORD = "";
 
