@@ -1,0 +1,26 @@
+# Compiled class files / build output
+/bin/
+projet/bin/
+projet/bin-test/
+projet/build/
+projet/dist/
+projet/Billeterie/
+projet/projet/
+**/*.class
+
+# jpackage / jlink runtime images
+*-runtime-build-*/
+
+# Generated QR codes (runtime artifacts)
+projet/qrcodes/
+qrcodes/
+
+# Logs and scratch files
+projet/output.log
+projet/compile_errors.txt
+projet/jlink
+projet/renaming
+
+# OS / IDE
+.DS_Store
+*.swp
