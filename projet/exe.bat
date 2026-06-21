@@ -2,42 +2,55 @@
 setlocal enabledelayedexpansion
 
 echo ==================================
-echo   BILLETERIE V2 - BUILD PRO SAFE
+echo   BILLETERIE - BUILD PROD (Windows)
 echo ==================================
+
+REM ------------------------------------------------------------------
+REM  Identifiants de la base de PROD : fournis via variables d'env.
+REM  NE JAMAIS coder le mot de passe en dur dans ce fichier.
+REM
+REM  Avant de lancer ce script, definir :
+REM    set DB_URL=jdbc:mysql://<host>:3306/billeterie?useSSL=true^&serverTimezone=UTC
+REM    set DB_USER=admin
+REM    set DB_PASSWORD=********
+REM ------------------------------------------------------------------
+if "%DB_URL%"=="" (
+    echo ERREUR : variable DB_URL non definie.
+    echo Definir DB_URL, DB_USER et DB_PASSWORD avant de lancer ce script.
+    pause
+    exit /b 1
+)
+if "%DB_USER%"=="" (
+    echo ERREUR : variable DB_USER non definie.
+    pause
+    exit /b 1
+)
+if "%DB_PASSWORD%"=="" (
+    echo ERREUR : variable DB_PASSWORD non definie.
+    pause
+    exit /b 1
+)
 
 set "PROJECT_DIR=%~dp0"
 set "SRC=%PROJECT_DIR%src"
 set "BIN=%PROJECT_DIR%bin"
 set "DIST=%PROJECT_DIR%dist"
-set "RUNTIME=C:\billeterie-runtime-build-%RANDOM%"
+set "BUILD=%PROJECT_DIR%build"
 set "JAVAFX=C:\javafx\lib"
+set "JMODS=C:\Program Files\Java\jdk-21\jmods"
 set "MAIN=billeterie.view.App"
-set "OUTAPP=%PROJECT_DIR%Billeterie_v2"
+set "APPNAME=Billeterie"
 
 echo.
-echo [1/9] Kill Java processes...
-taskkill /F /T /IM java.exe >nul 2>&1
-taskkill /F /T /IM javaw.exe >nul 2>&1
-
-timeout /t 2 >nul
-
-echo.
-echo [2/9] Clean build folders...
+echo [1/5] Clean build folders...
 if exist "%BIN%" rmdir /s /q "%BIN%"
 if exist "%DIST%" rmdir /s /q "%DIST%"
-
-echo.
-echo [3/9] Force delete old app output...
-if exist "%OUTAPP%" (
-    attrib -r -h -s "%OUTAPP%" /S /D >nul 2>&1
-    rmdir /s /q "%OUTAPP%" >nul 2>&1
-)
-
+if exist "%BUILD%" rmdir /s /q "%BUILD%"
 mkdir "%BIN%" >nul 2>&1
 mkdir "%DIST%" >nul 2>&1
 
 echo.
-echo [4/9] Compile...
+echo [2/5] Compile...
 javac --release 21 ^
  --module-path "%JAVAFX%" ^
  --add-modules javafx.controls,javafx.fxml ^
@@ -47,58 +60,53 @@ javac --release 21 ^
  %SRC%\billeterie\controller\*.java ^
  %SRC%\billeterie\utils\*.java ^
  %SRC%\billeterie\view\*.java
-
 if errorlevel 1 (
     echo COMPILATION FAILED
     pause
-    exit /b
+    exit /b 1
 )
 
 echo.
-echo [5/9] Create JAR...
+echo [3/5] Copy runtime dependencies (JDBC, ZXing, JavaFX) into dist...
+copy /Y "%PROJECT_DIR%lib\*.jar" "%DIST%\" >nul
+copy /Y "%JAVAFX%\*.jar" "%DIST%\" >nul
+
+echo.
+echo [4/5] Create application JAR...
 jar --create ^
- --file "%DIST%\Billeterie.jar" ^
+ --file "%DIST%\%APPNAME%.jar" ^
  --main-class %MAIN% ^
  -C "%BIN%" .
+if errorlevel 1 (
+    echo JAR FAILED
+    pause
+    exit /b 1
+)
 
 echo.
-echo [6/9] Build runtime (jlink)...
-
-if exist "%RUNTIME%" rmdir /s /q "%RUNTIME%"
-
-jlink ^
- --module-path "C:\Program Files\Java\jdk-21\jmods" ^
- --add-modules java.base,java.sql,java.naming,java.desktop ^
- --output "%RUNTIME%" ^
- --strip-debug ^
- --compress=2 ^
- --no-header-files ^
- --no-man-pages
-
-echo.
-echo [7/9] Build app-image...
-
+echo [5/5] Build distributable installer (jpackage)...
 jpackage ^
  --type app-image ^
- --name Billeterie_v2 ^
- --input dist ^
- --main-jar Billeterie.jar ^
- --main-class billeterie.view.App ^
- --dest build ^
- --module-path "C:\javafx\lib;C:\Program Files\Java\jdk-21\jmods" ^
- --add-modules javafx.controls,javafx.fxml,java.base,java.sql ^
- --java-options "-Ddb.url=jdbc:mysql://billeterie-db.cghguuuwmyh7.us-east-1.rds.amazonaws.com:3306/billeterie" ^
- --java-options "-Ddb.user=admin" ^
- --java-options "-Ddb.password=EnzoTripeiro78!"
-
+ --name %APPNAME% ^
+ --input "%DIST%" ^
+ --main-jar %APPNAME%.jar ^
+ --main-class %MAIN% ^
+ --dest "%BUILD%" ^
+ --module-path "%JAVAFX%;%JMODS%" ^
+ --add-modules javafx.controls,javafx.fxml,java.base,java.sql,java.naming,java.desktop ^
+ --java-options "-Ddb.url=%DB_URL%" ^
+ --java-options "-Ddb.user=%DB_USER%" ^
+ --java-options "-Ddb.password=%DB_PASSWORD%"
 if errorlevel 1 (
     echo JPACKAGE FAILED
     pause
-    exit /b
+    exit /b 1
 )
 
 echo.
-echo [8/9] SUCCESS
-echo APP GENERATED : %OUTAPP%
-
+echo ==================================
+echo   SUCCESS
+echo   App generee : %BUILD%\%APPNAME%
+echo ==================================
 pause
+endlocal
